@@ -25,3 +25,31 @@
 | 참고 | `notes/FEATURE_MAP.md:54` | 매핑은 F-PRICING-004(헤더 배너 할인율)도 `reservation_new`에 연결합니다. 그 테스트는 문제 3 검사에 없고, 저는 `check.py all`을 돌리지 않았습니다. | 마무리 전에 `.venv/bin/python harness/check.py all`을 한 번 실행합니다. |
 
 측정은 커밋하지 않은 상태(`fixed-2-dirty`)에서 했고, 검사 출력은 이 상태의 비교도 유효하다고 알립니다. 결과는 `harness/results/3/measure-after.json`에 저장됐습니다.
+
+---
+
+## 두 번째 리뷰 (code-review, `fixed-2...203c452`)
+
+담당 서브에이전트가 1차 리뷰를 읽지 않고 Standards · Spec 두 축으로 리뷰했다. 범위는 커밋 `203c452` 하나이고, 앱 코드는 `reservations/views.py`의 51 · 66행만 바뀌었다.
+
+**결론: 두 축 모두 필수 수정이 없고, Spec 쪽에 참고 2건이 있다.**
+
+### Standards
+
+필수 수정: 없음 · 참고: 없음
+
+- 앱 코드 변경은 확정한 수정 파일 `reservations/views.py` 하나다. 테스트 데이터에 맞춘 분기나 상수가 없다.
+- 바뀐 파일은 `notes/FEATURE_MAP.md`의 PICKUP 행에 이미 있다.
+- `.claude/settings.local.json`에 `views.py`의 임시 수정 허용이 남아 있지 않다.
+
+### Spec
+
+필수 수정: 없음
+
+| 구분 | 파일:줄 | 내용 | 고칠 방법 |
+|---|---|---|---|
+| 참고 | `reservations/views.py:63-70`, `:78` | 이번 diff 이전부터 있던 구조다. 합계 조회와 저장 사이에 잠금이 없어, 동시 요청이 오면(한도 12, 있던 8, 각각 3개) 14개가 될 수 있다(RP6). 코드로 판단, 재현하지 않음 | 별도 요청으로 다루면 확인과 저장을 직렬화한다 |
+| 참고 | `reservations/tests/test_3_problem.py:49-50` | 하루 합계를 11:00 · 12:00으로만 확인한다. 합계를 UTC 날짜 기준으로 바꾸는 회귀(서울 08:00은 UTC 전날)는 이 데이터로 잡지 못한다 | 베이스라인 뒤에는 테스트를 고치지 않으므로 기록만 한다 |
+
+- RP1 · RP6이 명세와 같고, 판단 순서 · 안내 문구 · 숫자 · 저장은 바뀌지 않았다.
+- 실행 확인: `manage.py test reservations` 10개 OK, `manage.py check` 문제 0건. `--label` 검사와 `measure.py`는 실행하지 않았다.
