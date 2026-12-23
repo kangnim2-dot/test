@@ -1,0 +1,8 @@
+{
+  "name": "claude-code-playground-mods",
+  "owner": { "name": "Claude Code DevRel" },
+  "metadata": { "description": "Vendored from anthropics/claude-code-playground@569c5283 (Apache-2.0)" },
+  "plugins": [
+    { "name": "replay-theater", "source": "./replay-theater", "description": "Step through the file edits Claude made in the last turn, one diff at a time." }
+  ]
+}
